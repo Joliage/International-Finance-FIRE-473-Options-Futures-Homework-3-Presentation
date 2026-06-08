@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>International Finance &middot; FIRE 473 &middot; Homework 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tort:#9A7B4F;
+  --tort-deep:#6F5532;
+  --tort-dark:#4E3B22;
+  --tort-warm:#B89564;
+  --gold:#CDA75C;
+  --cream:#F6F0E6;
+  --cream-soft:#ECE1CD;
+  --paper:#FCF9F3;
+  --ink:#2C2212;
+  --ink-soft:#665942;
+  --line:#E2D6BE;
+  --code-bg:#2C2212;
+  --code-fg:#F1EAD9;
+  --up:#3E8E5E;     /* profit */
+  --down:#C0552F;   /* loss */
+  --teal:#2C7A78;
+  --ok:#2E7D4F;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Outfit',sans-serif;background:var(--tort);color:var(--ink);overflow:hidden;}
+#deck{position:fixed;inset:0;}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;padding:3.8rem 5.2rem 4.8rem;
+  background:radial-gradient(135% 135% at 100% 0%, var(--cream) 0%, var(--paper) 50%), var(--paper);
+  opacity:0;visibility:hidden;transform:translateY(22px) scale(.993);
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1),visibility 0s linear .5s;overflow:hidden;
+}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1),visibility 0s;}
+.slide.active .reveal{animation:rise .65s cubic-bezier(.16,1,.3,1) backwards;}
+.slide.active .reveal:nth-child(1){animation-delay:.05s}
+.slide.active .reveal:nth-child(2){animation-delay:.12s}
+.slide.active .reveal:nth-child(3){animation-delay:.19s}
+.slide.active .reveal:nth-child(4){animation-delay:.26s}
+.slide.active .reveal:nth-child(5){animation-delay:.33s}
+.slide.active .reveal:nth-child(6){animation-delay:.40s}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.02'/%3E%3C/svg%3E");}
+
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--tort-deep);font-weight:500;margin-bottom:.9rem;}
+h1{font-family:'Fraunces',serif;font-weight:900;line-height:1.0;letter-spacing:-.02em;color:var(--ink);}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:2.4rem;line-height:1.07;letter-spacing:-.012em;margin-bottom:1.2rem;color:var(--ink);}
+h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:1.04rem;color:var(--tort-deep);margin-bottom:.5rem;}
+p{font-size:1.02rem;line-height:1.58;color:var(--ink-soft);}
+strong{color:var(--ink);font-weight:600;}
+.slide-head{flex:0 0 auto;margin-bottom:1.4rem;}
+.slide-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;}
+
+footer{position:absolute;left:5.2rem;right:5.2rem;bottom:1.6rem;display:flex;align-items:center;gap:1.3rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--ink-soft);}
+.progress{flex:1 1 auto;height:3px;background:var(--cream-soft);border-radius:99px;overflow:hidden;}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tort-warm),var(--tort-deep));transition:width .5s cubic-bezier(.16,1,.3,1);}
+.dots{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;max-width:44%;}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--cream-soft);cursor:pointer;transition:.3s;border:none;padding:0;}
+.dot:hover{transform:scale(1.4);background:var(--tort-warm);}
+.dot.on{background:var(--tort-deep);width:18px;}
+.counter{letter-spacing:.18em;color:var(--tort-deep);font-weight:500;white-space:nowrap;}
+.arrow{position:fixed;bottom:1.2rem;z-index:40;width:40px;height:40px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);color:var(--tort-deep);cursor:pointer;font-size:1.05rem;display:grid;place-items:center;transition:.25s;}
+.arrow:hover{background:var(--tort-warm);color:#fff;border-color:var(--tort-warm);transform:translateY(-2px);}
+.arrow.prev{right:5.6rem}.arrow.next{right:3rem}
+.arrow:disabled{opacity:.3;cursor:default;transform:none;background:var(--paper);color:var(--tort-deep);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;align-items:start;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;align-items:start;}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.5rem;box-shadow:0 1px 0 rgba(78,59,34,.05),0 16px 38px -26px rgba(78,59,34,.4);}
+.card.tint{background:var(--cream);border-color:var(--cream-soft);}
+.card.up{background:#EAF5EE;border-color:#C3E2CE;}.card.up h3{color:#256B43;}
+.card.down{background:#FAEBE3;border-color:#EFCFBE;}.card.down h3{color:#9E4324;}
+.card.gold{background:#FBF2DA;border-color:#EFDCAE;}.card.gold h3{color:#8E6A22;}
+.card h3{margin-bottom:.6rem;}
+.card p{font-size:.95rem;}
+.card ul{list-style:none;margin-top:.4rem;}
+.card li{font-size:.93rem;line-height:1.5;color:var(--ink-soft);padding-left:1.25rem;position:relative;margin-bottom:.45rem;}
+.card li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:2px;background:var(--tort-warm);transform:rotate(45deg);}
+.stat-row{display:flex;gap:2.4rem;margin:.4rem 0 .2rem;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;}
+.stat b{font-family:'Fraunces',serif;font-weight:900;font-size:2.6rem;line-height:1;color:var(--tort-deep);}
+.stat span{font-size:.8rem;color:var(--ink-soft);margin-top:.3rem;max-width:16ch;}
+.pill{display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.32rem .68rem;border-radius:99px;background:var(--cream-soft);color:var(--tort-deep);font-weight:500;}
+.pill.up{background:rgba(62,142,94,.16);color:#256B43;}
+.pill.down{background:rgba(192,85,47,.16);color:#9E4324;}
+.lead{font-size:1.2rem;line-height:1.55;color:var(--ink);max-width:62ch;}
+ul.clean{list-style:none;}
+ul.clean li{font-size:1rem;line-height:1.5;color:var(--ink-soft);padding-left:1.4rem;position:relative;margin-bottom:.6rem;}
+ul.clean li::before{content:"";position:absolute;left:0;top:.58em;width:7px;height:7px;border-radius:2px;background:var(--tort-warm);transform:rotate(45deg);}
+.note{font-size:.8rem;color:var(--ink-soft);font-style:italic;margin-top:.5rem;}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:.84rem;background:var(--cream);border:1px solid var(--cream-soft);border-radius:6px;padding:.06rem .38rem;color:var(--tort-deep);}
+.quote{border-left:4px solid var(--tort-warm);background:var(--cream);border-radius:0 12px 12px 0;padding:.9rem 1.3rem;font-style:italic;color:var(--ink);font-size:1rem;line-height:1.55;}
+.formula{font-family:'JetBrains Mono',monospace;font-size:.86rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:4px solid var(--tort-warm);border-radius:0 12px 12px 0;padding:.85rem 1.3rem;line-height:1.7;}
+
+.demo{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+.demo-head{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--cream);border-bottom:1px solid var(--line);}
+.demo-head .dotrow{display:flex;gap:.4rem;}
+.demo-head .dotrow i{width:11px;height:11px;border-radius:99px;display:block;}
+.demo-head .fname{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--ink-soft);}
+.run-btn{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.04em;border:none;background:var(--tort-deep);color:#fff;padding:.42rem .9rem;border-radius:8px;cursor:pointer;transition:.2s;}
+.run-btn:hover{background:var(--tort-warm);transform:translateY(-1px);}
+.code{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.5;background:var(--code-bg);color:var(--code-fg);padding:1rem 1.2rem;overflow:auto;white-space:pre;flex:1 1 auto;min-height:0;}
+.code .c{color:#a99069;font-style:italic;}.code .k{color:#E3BE7A;}.code .s{color:#A7D7B0;}.code .n{color:#F0C98A;}.code .f{color:#9CC9D9;}
+.out{font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;background:#241c0e;color:#F1EAD9;border-top:1px solid #463813;padding:.85rem 1.2rem;max-height:170px;overflow:auto;white-space:pre-wrap;}
+.out .ok{color:#7FCF9C;}.out .muted{color:#a99069;}.out .hl{color:#F0C98A;font-weight:700;}
+.out .up{color:#7FCF9C;}.out .down{color:#E8916A;}
+canvas.plot{background:#fff;border-radius:8px;max-width:100%;touch-action:none;}
+
+.table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.45rem;}
+.table th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tort-deep);padding:.5rem .7rem;border-bottom:2px solid var(--cream-soft);}
+.table td{padding:.46rem .7rem;border-bottom:1px solid var(--line);color:var(--ink-soft);}
+.table tr:last-child td{border-bottom:none;}
+.table td.mono{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--ink);}
+
+.title-slide{justify-content:center;}
+.title-slide h1{font-size:4.6rem;}
+.title-slide .meta{margin-top:2rem;display:flex;gap:2.2rem;flex-wrap:wrap;}
+.title-slide .meta div{display:flex;flex-direction:column;gap:.2rem;}
+.title-slide .meta .lab{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tort-deep);}
+.title-slide .meta .val{font-size:1rem;color:var(--ink);font-weight:500;}
+.title-deco{position:absolute;right:4.5rem;top:50%;transform:translateY(-50%);width:330px;height:280px;opacity:.95;}
+
+@media (max-width:1100px){.slide{padding:2.8rem 2.6rem 4.4rem;}footer{left:2.6rem;right:2.6rem;}.title-slide h1{font-size:3rem;}.title-deco{display:none;}}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide title-slide">
+  <div class="slide-body">
+    <div class="eyebrow reveal">FIRE 473 &middot; International Finance &middot; Fall 2023</div>
+    <h1 class="reveal">Options &amp;<br>Futures</h1>
+    <p class="lead reveal" style="margin-top:1.4rem;">Homework 3, Chapter 8 &mdash; the hockey-stick payoffs of currency calls and puts, the linear profit and loss of futures positions, and the writer's view from the other side of the trade. With payoff diagrams you can run right on the slides.</p>
+    <div class="meta reveal">
+      <div><span class="lab">Student</span><span class="val">Naomie Bambara</span></div>
+      <div><span class="lab">Course</span><span class="val">FIRE 473 &middot; Fall 2023</span></div>
+      <div><span class="lab">Assignment</span><span class="val">Homework 3 &middot; Options &amp; Futures</span></div>
+      <div><span class="lab">Topics</span><span class="val">3 problems &middot; interactive</span></div>
+    </div>
+  </div>
+  <svg class="title-deco reveal" viewBox="0 0 220 200" fill="none">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B89564"/><stop offset="1" stop-color="#6F5532"/></linearGradient></defs>
+    <!-- payoff axes -->
+    <line x1="24" y1="100" x2="200" y2="100" stroke="#D6C7A6" stroke-width="1.5"/>
+    <line x1="60" y1="20" x2="60" y2="180" stroke="#D6C7A6" stroke-width="1.5"/>
+    <!-- long call hockey stick: flat (premium loss) then up -->
+    <path d="M30 130 L110 130 L190 40" stroke="url(#g1)" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+    <!-- break-even dot -->
+    <circle cx="123" cy="121" r="5" fill="#9A7B4F"/>
+    <text x="118" y="150" font-family="JetBrains Mono" font-size="8.5" fill="#6F5532">break-even</text>
+    <text x="178" y="34" font-family="JetBrains Mono" font-size="9" fill="#6F5532">profit</text>
+    <text x="30" y="124" font-family="JetBrains Mono" font-size="8" fill="#C0552F">−premium</text>
+    <text x="100" y="196" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#665942" letter-spacing="1.5">long call payoff</text>
+  </svg>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">The vocabulary</div>
+    <h2 class="reveal">The four words behind every option</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Calls and puts, buyers and writers</h3>
+          <ul>
+            <li>A <strong>call</strong> gives the right to <em>buy</em> the currency at the strike &mdash; you want it when the price <em>rises</em></li>
+            <li>A <strong>put</strong> gives the right to <em>sell</em> at the strike &mdash; you want it when the price <em>falls</em></li>
+            <li>The <strong>buyer</strong> pays a premium for the right (limited loss)</li>
+            <li>The <strong>writer</strong> receives the premium and takes on the obligation (limited gain)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="card gold">
+          <h3>Strike, premium, break-even</h3>
+          <ul>
+            <li><strong>Strike</strong> &mdash; the agreed exchange rate in the contract</li>
+            <li><strong>Premium</strong> &mdash; the up-front price of the option</li>
+            <li><strong>Break-even</strong> &mdash; the spot at which net profit is zero (strike &plusmn; premium)</li>
+          </ul>
+          <p class="note">Homework 3 walks through a call (Problem 1), pound futures (Problem 4), and a written put (Problem 6) &mdash; the buyer's side, the linear side, and the writer's side.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Two instruments, two shapes</div>
+    <h2 class="reveal">The right to act vs. the obligation to settle</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <div class="card">
+          <h3>Options &mdash; bent payoffs</h3>
+          <p style="font-size:.95rem;">An option holder <strong>chooses</strong> whether to exercise, so losses are capped at the premium while gains can run. That choice creates the &ldquo;hockey-stick&rdquo; kink at the strike.</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="card">
+          <h3>Futures &mdash; straight-line payoffs</h3>
+          <p style="font-size:.95rem;">A futures position <strong>must</strong> settle, so profit and loss move one-for-one with the price &mdash; a straight line. Gains and losses are both unbounded.</p>
+        </div>
+      </div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.3rem;">The single rule for futures: a <strong>long</strong> position profits when the price rises; a <strong>short</strong> position profits when the price falls. Getting that direction right is the whole of Problem 4.</div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Problem 1 &middot; a call on the Singapore dollar</div>
+    <h2 class="reveal">Betting on appreciation with a call</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Yize expects the SGD to <strong>appreciate</strong> from $0.6000 toward $0.7000. The right instrument is a <strong>call</strong> &mdash; it profits as the SGD rises.</p>
+        <ul class="clean" style="margin-top:.7rem;">
+          <li>Strike: $0.6500 / SGD</li>
+          <li>Premium: $0.00046 / SGD</li>
+        </ul>
+        <div class="formula" style="margin:.8rem 0;">Break-even = strike + premium<br>= 0.6500 + 0.00046 = <strong>$0.65046</strong></div>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Net profit at two spot rates</h3>
+          <table class="table">
+            <tr><th>Spot</th><th>Gross</th><th>Net</th></tr>
+            <tr><td class="mono">0.7000</td><td class="mono">$0.0500</td><td class="mono">$0.04954</td></tr>
+            <tr><td class="mono">0.8000</td><td class="mono">$0.1500</td><td class="mono">$0.14954</td></tr>
+          </table>
+          <p class="note">Net = gross &minus; premium. Above break-even the call pays; below the strike it expires worthless and the loss is just the premium. The next slide plots the whole curve.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Problem 1</div>
+    <h2 class="reveal">The call payoff diagram, live</h2>
+  </div>
+  <div class="slide-body">
+    <div class="demo reveal" style="max-height:75vh;">
+      <div class="demo-head">
+        <div class="dotrow"><i style="background:#B89564"></i><i style="background:#3E8E5E"></i><i style="background:#C0552F"></i></div>
+        <span class="fname">call_payoff.js &middot; drag the strike, premium, and spot</span>
+        <button class="run-btn" onclick="runCall()" style="margin-left:auto;">&#9658; Plot</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:0;flex:1 1 auto;min-height:0;">
+        <div style="padding:.8rem;background:#fff;display:flex;align-items:center;justify-content:center;">
+          <canvas id="callcanvas" class="plot" width="430" height="320"></canvas>
+        </div>
+        <div style="padding:1rem 1.1rem;background:var(--cream);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.55rem;overflow:auto;">
+          <div id="call-sliders"></div>
+          <div id="call-out" style="font-size:.84rem;line-height:1.6;color:var(--ink-soft);margin-top:.3rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Under the hood</div>
+    <h2 class="reveal">How the payoff is computed</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col" style="grid-template-columns:1.1fr .9fr;">
+      <div class="demo reveal" style="max-height:60vh;">
+        <div class="demo-head">
+          <div class="dotrow"><i style="background:#B89564"></i><i style="background:#3E8E5E"></i><i style="background:#C0552F"></i></div>
+          <span class="fname">call_payoff.js</span>
+        </div>
+        <div class="code" id="callcode"></div>
+      </div>
+      <div class="reveal">
+        <p>A long call's net profit per unit is a single line of logic:</p>
+        <div class="formula" style="margin:.6rem 0;">net = max(0, spot &minus; strike) &minus; premium</div>
+        <ul class="clean" style="margin-top:.8rem;">
+          <li>Below the strike, <strong>max(0, &middot;)</strong> is zero &mdash; you lose only the premium</li>
+          <li>Above the strike, profit rises one-for-one with the spot</li>
+          <li>It crosses zero at <strong>strike + premium</strong>, the break-even</li>
+        </ul>
+        <p class="note">The plot just evaluates this across a range of spot rates and draws the result.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Problem 4</div>
+    <h2 class="reveal">The futures P&amp;L calculator</h2>
+  </div>
+  <div class="slide-body">
+    <div class="demo reveal" style="max-height:75vh;">
+      <div class="demo-head">
+        <div class="dotrow"><i style="background:#B89564"></i><i style="background:#3E8E5E"></i><i style="background:#C0552F"></i></div>
+        <span class="fname">futures_pl.js &middot; set contracts, prices, and direction</span>
+        <button class="run-btn" onclick="runFut()" style="margin-left:auto;">&#9658; Settle</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1 1 auto;min-height:0;">
+        <div style="padding:1rem 1.1rem;background:#fff;display:flex;flex-direction:column;gap:.55rem;overflow:auto;">
+          <div id="fut-inputs"></div>
+        </div>
+        <div style="padding:1rem 1.1rem;background:var(--cream);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.5rem;overflow:auto;">
+          <div>
+            <div style="font-family:JetBrains Mono,monospace;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tort-deep);margin-bottom:.3rem;">Profit / Loss</div>
+            <div id="fut-pl" style="font-family:Fraunces,serif;font-size:1.7rem;font-weight:600;">&mdash;</div>
+          </div>
+          <div id="fut-steps" style="font-size:.82rem;line-height:1.6;color:var(--ink-soft);"></div>
+          <div id="fut-presets" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Problem 4 &middot; corrected</div>
+    <h2 class="reveal">Four pound-futures positions</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Each contract is &pound;62,500. Profit depends on direction and which way the price moved:</p>
+        <table class="table">
+          <tr><th>Position</th><th>Move</th><th>P&amp;L</th></tr>
+          <tr><td class="mono">a) buy 5 Jun</td><td class="mono">1.4162&rarr;1.3980</td><td class="mono" style="color:var(--down)">&minus;$5,687.50</td></tr>
+          <tr><td class="mono">b) sell 12 Mar</td><td class="mono">1.4228&rarr;1.4560</td><td class="mono" style="color:var(--down)">&minus;$24,900</td></tr>
+          <tr><td class="mono">c) buy 3 Mar</td><td class="mono">1.4228&rarr;1.4560</td><td class="mono" style="color:var(--up)">+$6,225</td></tr>
+          <tr><td class="mono">d) sell 12 Jun</td><td class="mono">1.4162&rarr;1.3980</td><td class="mono" style="color:var(--up)">+$13,650</td></tr>
+        </table>
+      </div>
+      <div class="reveal">
+        <div class="card down">
+          <h3>Two signs corrected</h3>
+          <p style="font-size:.94rem;"><strong>(b)</strong> A short position when the price <em>rises</em> 1.4228&rarr;1.4560 is a <strong>loss</strong>: &minus;$24,900, not +$24,900.</p>
+          <p style="font-size:.94rem;margin-top:.5rem;"><strong>(d)</strong> A short position when the price <em>falls</em> 1.4162&rarr;1.3980 is a <strong>gain</strong>: +$13,650, not &minus;$13,650.</p>
+          <p style="font-size:.94rem;margin-top:.5rem;">Both had the right magnitude; only the sign was flipped. The calculator's <em>direction</em> toggle makes the rule concrete.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Problem 6 &middot; the writer's view</div>
+    <h2 class="reveal">Writing a put: the payoff from the other side</h2>
+  </div>
+  <div class="slide-body">
+    <div class="demo reveal" style="max-height:75vh;">
+      <div class="demo-head">
+        <div class="dotrow"><i style="background:#B89564"></i><i style="background:#3E8E5E"></i><i style="background:#C0552F"></i></div>
+        <span class="fname">put_writer.js &middot; drag the yen spot rate</span>
+        <button class="run-btn" onclick="runPut()" style="margin-left:auto;">&#9658; Plot payoff</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:0;flex:1 1 auto;min-height:0;">
+        <div style="padding:.8rem;background:#fff;display:flex;align-items:center;justify-content:center;">
+          <canvas id="putcanvas" class="plot" width="430" height="320"></canvas>
+        </div>
+        <div style="padding:1rem 1.1rem;background:var(--cream);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:.55rem;overflow:auto;">
+          <div id="put-sliders"></div>
+          <div id="put-out" style="font-size:.84rem;line-height:1.6;color:var(--ink-soft);margin-top:.3rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Problem 6 &middot; the writer's profit table</div>
+    <h2 class="reveal">Profit across seven yen rates</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>The writer of a yen put (strike $0.008000/yen, size &yen;12,500,000) keeps the premium unless the yen <em>strengthens</em> past the strike. Profit by spot rate:</p>
+        <table class="table">
+          <tr><th>&yen; per $</th><th>$ per yen</th><th>Writer P/L</th></tr>
+          <tr><td class="mono">110</td><td class="mono">0.009091</td><td class="mono" style="color:var(--up)">$100,000</td></tr>
+          <tr><td class="mono">120</td><td class="mono">0.008333</td><td class="mono" style="color:var(--up)">$100,000</td></tr>
+          <tr><td class="mono">125</td><td class="mono">0.008000</td><td class="mono" style="color:var(--up)">$100,000</td></tr>
+          <tr><td class="mono">130</td><td class="mono">0.007692</td><td class="mono">$96,154</td></tr>
+          <tr><td class="mono">135</td><td class="mono">0.007407</td><td class="mono">$92,593</td></tr>
+          <tr><td class="mono">140</td><td class="mono">0.007143</td><td class="mono" style="color:var(--down)">$89,286</td></tr>
+        </table>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Reading the writer's profile</h3>
+          <p style="font-size:.94rem;">At &yen;125/$ the spot equals the strike ($0.008). For a <strong>stronger</strong> yen (fewer yen per dollar &mdash; 110, 120) the put stays out of the money: the writer keeps the full premium.</p>
+          <p style="font-size:.94rem;margin-top:.5rem;">For a <strong>weaker</strong> yen (more yen per dollar &mdash; 130, 135, 140) the put goes in the money and the writer pays out, eating into the premium.</p>
+          <p class="note">All seven values match the homework exactly. The flat-then-declining shape is the signature of a written put.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">What changed, at a glance</div>
+    <h2 class="reveal">Two sign corrections, one rule</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col reveal">
+      <div class="card down">
+        <h3>Problem 4(b) &mdash; short into a rising price</h3>
+        <p style="font-size:.94rem;">Selling 12 March futures as the price rose 1.4228&rarr;1.4560 is a <strong>loss of $24,900</strong>. A short profits only when the price falls.</p>
+      </div>
+      <div class="card down">
+        <h3>Problem 4(d) &mdash; short into a falling price</h3>
+        <p style="font-size:.94rem;">Selling 12 June futures as the price fell 1.4162&rarr;1.3980 is a <strong>gain of $13,650</strong>. The original reported both with the sign reversed.</p>
+      </div>
+    </div>
+    <div class="card gold reveal" style="margin-top:1.3rem;">
+      <h3>The rule that prevents both</h3>
+      <p style="font-size:.97rem;">Compute a short position as <strong>(entry &minus; settle) &times; size</strong>, not (settle &minus; entry). Equivalently: a long gains when price rises, a short gains when price falls. Problems 1 and 6 were already correct &mdash; the call's break-even and net profits, and all seven put-writer payoffs, check out exactly.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Why it all hangs together</div>
+    <h2 class="reveal">Every payoff is the same three pieces</h2>
+  </div>
+  <div class="slide-body">
+    <div class="reveal">
+      <p class="lead">Calls, puts, and futures look different but are built from the same ingredients: a <strong>reference price</strong>, the <strong>direction</strong> of your position, and (for options) a <strong>premium</strong>.</p>
+    </div>
+    <div class="three-col reveal" style="margin-top:1.2rem;">
+      <div class="card"><h3>Long call</h3><p style="font-size:.94rem;">Flat at &minus;premium, then rises past the strike. Limited loss, unlimited gain.</p></div>
+      <div class="card"><h3>Written put</h3><p style="font-size:.94rem;">Flat at +premium, then falls once in the money. Limited gain, large potential loss.</p></div>
+      <div class="card"><h3>Futures</h3><p style="font-size:.94rem;">A straight line through the entry price &mdash; no premium, no kink, symmetric risk.</p></div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.3rem;">Read any payoff by asking three questions: where is the reference price, which way am I positioned, and did I pay or receive a premium? The shape follows automatically &mdash; and so does the sign of the profit.</div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Homework 3 at a glance</div>
+    <h2 class="reveal">Three problems, one payoff logic</h2>
+  </div>
+  <div class="slide-body">
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 2.2rem;">
+      <div><p><strong>Problem 1.</strong> A call on the SGD: break-even $0.65046, net profit $0.04954 at $0.70 and $0.14954 at $0.80 &mdash; the buyer's capped-loss, rising-gain profile.</p></div>
+      <div><p><strong>Problem 4.</strong> Four pound-futures positions (&pound;62,500 each); the two short positions corrected to &minus;$24,900 (b) and +$13,650 (d).</p></div>
+      <div><p><strong>Problem 6.</strong> Writing a yen put: full premium kept while the yen is weak-to-at-strike, declining as the yen strengthens past it &mdash; all seven values verified.</p></div>
+      <div><p><strong>Three programs</strong> &mdash; the call diagram, the futures calculator, and the put-writer payoff &mdash; let anyone change the inputs and watch each shape, live on the slides.</p></div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.4rem;">Options bend, futures run straight, and writers sit on the opposite side &mdash; but all of it reduces to a reference price, a direction, and a premium. Get those right and the payoff draws itself.</div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+<footer>
+  <span class="counter" id="counter">01 / 13</span>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="dots" id="dots"></div>
+</footer>
+<button class="arrow prev" id="prev" aria-label="Previous">&#8249;</button>
+<button class="arrow next" id="next" aria-label="Next">&#8250;</button>
+
+<script>
+/* ---------------- syntax highlighter (display only) ---------------- */
+function hl(code){
+  code=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return code.split('\n').map(line=>{
+    if(/^\s*\/\//.test(line))return '<span class="c">'+line+'</span>';
+    let out='',i=0;
+    while(i<line.length){
+      const rest=line.slice(i);let m;
+      if(m=rest.match(/^\/\/.*/)){out+='<span class="c">'+m[0]+'</span>';break;}
+      if(m=rest.match(/^'[^']*'/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^`[^`]*`/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^"[^"]*"/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^\b(function|const|let|var|for|while|if|else|return|new|of|in|map|Math)\b/)){out+='<span class="k">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^\b\d+(\.\d+)?\b/)){out+='<span class="n">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^[a-zA-Z_]\w*(?=\s*\()/)){out+='<span class="f">'+m[0]+'</span>';i+=m[0].length;continue;}
+      out+=line[i];i++;
+    }
+    return out;
+  }).join('\n');
+}
+function setCode(id,src){const el=document.getElementById(id);if(el)el.innerHTML=hl(src.trim());}
+
+/* ============== shared payoff plotter ============== */
+function plotPayoff(canvas, opts){
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, pad=46;
+  ctx.clearRect(0,0,W,H);
+  const {xmin,xmax,ymin,ymax,fn,marker,xlabel,ylabel,curveColor}=opts;
+  const X=x=>pad+(x-xmin)/(xmax-xmin)*(W-pad-14);
+  const Y=y=>H-pad-(y-ymin)/(ymax-ymin)*(H-pad-14);
+  // grid
+  ctx.strokeStyle='#EEE3CB';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const gx=xmin+(xmax-xmin)*i/4;ctx.beginPath();ctx.moveTo(X(gx),Y(ymin));ctx.lineTo(X(gx),Y(ymax));ctx.stroke();}
+  for(let i=0;i<=4;i++){const gy=ymin+(ymax-ymin)*i/4;ctx.beginPath();ctx.moveTo(X(xmin),Y(gy));ctx.lineTo(X(xmax),Y(gy));ctx.stroke();}
+  // zero line
+  if(ymin<0&&ymax>0){ctx.strokeStyle='#C9B98F';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X(xmin),Y(0));ctx.lineTo(X(xmax),Y(0));ctx.stroke();}
+  // axes
+  ctx.strokeStyle='#B6A877';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(pad,10);ctx.lineTo(pad,H-pad);ctx.lineTo(W-12,H-pad);ctx.stroke();
+  // curve
+  ctx.strokeStyle=curveColor||'#9A7B4F';ctx.lineWidth=3;ctx.beginPath();let started=false;
+  for(let px=0;px<=400;px++){
+    const x=xmin+(xmax-xmin)*px/400, y=fn(x);
+    if(!isFinite(y)){started=false;continue;}
+    const sx=X(x),sy=Y(Math.max(ymin,Math.min(ymax,y)));
+    if(!started){ctx.moveTo(sx,sy);started=true;}else ctx.lineTo(sx,sy);
+  }
+  ctx.stroke();
+  // marker (current spot)
+  if(marker){
+    const my=Math.max(ymin,Math.min(ymax,fn(marker.x)));
+    ctx.strokeStyle='#6F5532';ctx.setLineDash([4,3]);ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(X(marker.x),H-pad);ctx.lineTo(X(marker.x),Y(my));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=fn(marker.x)>=0?'#3E8E5E':'#C0552F';ctx.beginPath();ctx.arc(X(marker.x),Y(my),5.5,0,7);ctx.fill();
+  }
+  // labels
+  ctx.fillStyle='#665942';ctx.font='11px JetBrains Mono';
+  ctx.fillText(ylabel||'profit',pad-30,16);
+  ctx.fillText(xlabel||'spot',W-46,H-pad+24);
+}
+
+/* ============== PROGRAM 1: CALL PAYOFF ============== */
+let CALL={strike:0.65, prem:0.00046, spot:0.70};
+function slider(id,label,min,max,val,step,fmt){
+  const dec = step<0.001?5:(step<1?2:0);
+  return `<label style="display:flex;align-items:center;gap:.55rem;font-size:.8rem;color:#2C2212;">
+    <span style="flex:0 0 96px;">${label}</span>
+    <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="flex:1;accent-color:#9A7B4F;"
+      oninput="document.getElementById('${id}v').textContent=(+this.value).toFixed(${dec})">
+    <b id="${id}v" style="flex:0 0 56px;text-align:right;font-family:JetBrains Mono,monospace;color:#6F5532;">${(+val).toFixed(dec)}</b>
+  </label>`;
+}
+function buildCall(){
+  const host=document.getElementById('call-sliders'); if(!host||host.dataset.done)return;
+  host.innerHTML=[
+    slider('clStrike','Strike',0.50,0.80,0.65,0.01),
+    slider('clPrem','Premium',0,0.05,0.00046,0.0001),
+    slider('clSpot','Spot now',0.50,0.85,0.70,0.01),
+  ].join(''); host.dataset.done=1;
+  host.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',runCall));
+}
+function callNet(spot,strike,prem){ return Math.max(0,spot-strike)-prem; }
+const CALL_SRC=`// Long call: net profit per unit of currency
+function callNet(spot, strike, premium){
+  return Math.max(0, spot - strike) - premium;
+}
+const breakEven = strike + premium;   // where net profit = 0`;
+function runCall(){
+  buildCall();
+  const g=id=>+document.getElementById(id).value;
+  const strike=g('clStrike'), prem=g('clPrem'), spot=g('clSpot');
+  const be=strike+prem, net=callNet(spot,strike,prem);
+  plotPayoff(document.getElementById('callcanvas'),{
+    xmin:strike-0.10,xmax:strike+0.18,ymin:-Math.max(0.01,prem*2),ymax:0.16,
+    fn:s=>callNet(s,strike,prem),marker:{x:spot},
+    xlabel:'spot ($/SGD)',ylabel:'net $/SGD',curveColor:'#9A7B4F'
+  });
+  document.getElementById('call-out').innerHTML=
+    `break-even = ${strike.toFixed(2)} + ${prem.toFixed(5)} = <span class="hl">$${be.toFixed(5)}</span><br>`+
+    `at spot ${spot.toFixed(2)}: net = <span style="color:${net>=0?'var(--up)':'var(--down)'};font-weight:700;">$${net.toFixed(5)}</span>/SGD<br>`+
+    `<span class="muted">${spot>be?'above break-even -> profit':spot>strike?'in the money but below break-even':'out of the money -> lose premium'}</span>`;
+}
+
+/* ============== PROGRAM 2: FUTURES P&L ============== */
+let FUT={n:5, entry:1.4162, settle:1.3980, isLong:true};
+function fieldNum(id,label,val){
+  return `<label style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:#2C2212;">
+    <span style="flex:1;">${label}</span>
+    <input id="${id}" value="${val}" inputmode="decimal" style="flex:0 0 96px;font-family:JetBrains Mono,monospace;font-size:.82rem;border:1px solid var(--line);border-radius:6px;padding:.22rem .4rem;text-align:right;"></label>`;
+}
+function buildFut(){
+  const host=document.getElementById('fut-inputs'); if(!host||host.dataset.done)return;
+  host.innerHTML=
+    fieldNum('ftN','Contracts',FUT.n)+
+    fieldNum('ftEntry','Entry price ($/£)',FUT.entry)+
+    fieldNum('ftSettle','Settle price ($/£)',FUT.settle)+
+    `<div style="display:flex;gap:.5rem;align-items:center;font-size:.82rem;margin-top:.2rem;">
+       <span style="flex:1;">Direction</span>
+       <button id="ftLong" class="run-btn" style="padding:.3rem .7rem;background:var(--up);">Buy / Long</button>
+       <button id="ftShort" class="run-btn" style="padding:.3rem .7rem;background:var(--cream-soft);color:var(--ink);">Sell / Short</button>
+     </div>
+     <div style="font-size:.72rem;color:var(--ink-soft);">Contract size fixed at £62,500.</div>`;
+  host.dataset.done=1;
+  host.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',runFut));
+  document.getElementById('ftLong').addEventListener('click',()=>{FUT.isLong=true;setDir();runFut();});
+  document.getElementById('ftShort').addEventListener('click',()=>{FUT.isLong=false;setDir();runFut();});
+}
+function setDir(){
+  const L=document.getElementById('ftLong'),S=document.getElementById('ftShort');
+  if(!L||!S)return;
+  L.style.background=FUT.isLong?'var(--up)':'var(--cream-soft)';L.style.color=FUT.isLong?'#fff':'var(--ink)';
+  S.style.background=!FUT.isLong?'var(--down)':'var(--cream-soft)';S.style.color=!FUT.isLong?'#fff':'var(--ink)';
+}
+function futuresPL(n,entry,settle,isLong){
+  const SIZE=62500;
+  const base=(settle-entry)*SIZE*n;   // long P/L
+  return isLong? base : -base;        // short is the opposite
+}
+const FUT_SRC=`// Futures P/L. Contract size £62,500.
+function futuresPL(n, entry, settle, isLong){
+  const SIZE = 62500;
+  const longPL = (settle - entry) * SIZE * n;  // long: gain if price rises
+  return isLong ? longPL : -longPL;            // short: the opposite sign
+}`;
+function runFut(){
+  buildFut(); setDir();
+  const num=id=>parseFloat(document.getElementById(id).value);
+  const n=num('ftN'),entry=num('ftEntry'),settle=num('ftSettle');
+  if([n,entry,settle].some(isNaN)){document.getElementById('fut-steps').innerHTML='<span style="color:var(--down)">enter numbers</span>';return;}
+  const pl=futuresPL(n,entry,settle,FUT.isLong);
+  const el=document.getElementById('fut-pl');
+  el.innerHTML=(pl>=0?'+':'&minus;')+'$'+Math.abs(pl).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  el.style.color=pl>=0?'var(--up)':'var(--down)';
+  const moved=settle>entry?'rose':settle<entry?'fell':'unchanged';
+  document.getElementById('fut-steps').innerHTML=
+    `${FUT.isLong?'Long':'Short'} ${n} contract(s), price ${moved} ${entry}&rarr;${settle}.<br>`+
+    `${n} &times; 62,500 &times; (${settle} &minus; ${entry})${FUT.isLong?'':' &times; (&minus;1)'} = <strong>${pl>=0?'+':'&minus;'}$${Math.abs(pl).toLocaleString(undefined,{maximumFractionDigits:2})}</strong><br>`+
+    `<span class="muted">${FUT.isLong?'long gains when price rises':'short gains when price falls'}</span>`;
+}
+// preset buttons for the four homework positions
+function buildPresets(){
+  const host=document.getElementById('fut-presets'); if(!host||host.dataset.done)return;
+  const presets=[
+    ['a) buy 5 Jun',5,1.4162,1.3980,true],
+    ['b) sell 12 Mar',12,1.4228,1.4560,false],
+    ['c) buy 3 Mar',3,1.4228,1.4560,true],
+    ['d) sell 12 Jun',12,1.4162,1.3980,false],
+  ];
+  host.innerHTML='<div style="width:100%;font-family:JetBrains Mono,monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tort-deep);margin-bottom:.1rem;">Homework positions</div>';
+  presets.forEach(([lbl,n,e,s,isLong])=>{
+    const b=document.createElement('button');b.className='run-btn';b.style.cssText='padding:.28rem .55rem;font-size:.66rem;background:var(--cream-soft);color:var(--ink);';
+    b.textContent=lbl;
+    b.onclick=()=>{
+      FUT.isLong=isLong;
+      document.getElementById('ftN').value=n;
+      document.getElementById('ftEntry').value=e;
+      document.getElementById('ftSettle').value=s;
+      runFut();
+    };
+    host.appendChild(b);
+  });
+  host.dataset.done=1;
+}
+
+/* ============== PROGRAM 3: PUT WRITER PAYOFF ============== */
+let PUT={yenPerUsd:130};
+function buildPut(){
+  const host=document.getElementById('put-sliders'); if(!host||host.dataset.done)return;
+  host.innerHTML=
+    `<label style="display:flex;align-items:center;gap:.55rem;font-size:.8rem;color:#2C2212;">
+      <span style="flex:0 0 96px;">Yen per $</span>
+      <input type="range" id="puYen" min="105" max="145" step="1" value="130" style="flex:1;accent-color:#9A7B4F;" oninput="document.getElementById('puYenv').textContent=this.value">
+      <b id="puYenv" style="flex:0 0 40px;text-align:right;font-family:JetBrains Mono,monospace;color:#6F5532;">130</b>
+    </label>`;
+  host.dataset.done=1;
+  host.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',runPut));
+}
+// strike $0.008/yen, premium received $0.0080/yen (as in the homework), size 12.5M yen
+function putWriterPL(spotPerYen,strike,premPerYen,size){
+  const exercise=Math.max(0,strike-spotPerYen)*size;  // writer pays when in the money
+  return premPerYen*size - exercise;
+}
+const PUT_SRC=`// Writing a put on yen. strike $0.008000/yen, size 12,500,000 yen
+function putWriterPL(spotPerYen, strike, premPerYen, size){
+  const premium  = premPerYen * size;                 // received up front
+  const exercise = Math.max(0, strike - spotPerYen) * size;
+  return premium - exercise;   // keep premium unless put is in the money
+}`;
+function runPut(){
+  buildPut();
+  const yen=+document.getElementById('puYen').value;
+  const strike=0.008, prem=0.0080, size=12500000;
+  const spot=1/yen;
+  const pl=putWriterPL(spot,strike,prem,size);
+  // x-axis in yen-per-dollar (note: higher yen/$ = weaker yen = lower $/yen)
+  plotPayoff(document.getElementById('putcanvas'),{
+    xmin:105,xmax:145,ymin:80000,ymax:105000,
+    fn:y=>putWriterPL(1/y,strike,prem,size),marker:{x:yen},
+    xlabel:'yen per $',ylabel:'writer P/L $',curveColor:'#9A7B4F'
+  });
+  const itm = spot<strike;
+  document.getElementById('put-out').innerHTML=
+    `spot = 1/${yen} = $${spot.toFixed(6)}/yen<br>`+
+    `premium received = $${(prem*size).toLocaleString()}<br>`+
+    `P/L = <span style="color:${pl>=95000?'var(--up)':'var(--down)'};font-weight:700;">$${pl.toLocaleString(undefined,{maximumFractionDigits:2})}</span><br>`+
+    `<span class="muted">${itm?'yen strengthened past strike -> writer pays out':'put out of the money -> keep full premium'}</span>`;
+}
+
+/* ====================== NAVIGATION ENGINE ====================== */
+setCode('callcode', CALL_SRC);
+const deck=document.getElementById('deck');
+const allSlides=Array.from(document.querySelectorAll('.slide'));
+const total=allSlides.length;
+let idx=0;
+const dotsWrap=document.getElementById('dots');
+allSlides.forEach((_,i)=>{const b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);dotsWrap.appendChild(b);});
+const dots=Array.from(document.querySelectorAll('.dot'));
+const bar=document.getElementById('bar'),counter=document.getElementById('counter');
+const prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next');
+const inited={};
+function go(n){
+  idx=Math.max(0,Math.min(total-1,n));
+  allSlides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+  dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+  bar.style.width=((idx+1)/total*100)+'%';
+  counter.textContent=String(idx+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  prevBtn.disabled=idx===0;nextBtn.disabled=idx===total-1;
+  const active=allSlides[idx];
+  if(!inited[idx]){
+    if(active.querySelector('#call-sliders')){buildCall();runCall();}
+    if(active.querySelector('#fut-inputs')){buildFut();buildPresets();runFut();setCode('callcode',CALL_SRC);}
+    if(active.querySelector('#callcode')&&active.querySelector('.code')){ /* code already set */ }
+    if(active.querySelector('#put-sliders')){buildPut();runPut();}
+    inited[idx]=1;
+  }
+  // set the two extra code panels if present on their slides
+  if(active.querySelector('#futcode'))setCode('futcode',FUT_SRC);
+  if(active.querySelector('#putcode'))setCode('putcode',PUT_SRC);
+}
+prevBtn.onclick=()=>go(idx-1);nextBtn.onclick=()=>go(idx+1);
+document.addEventListener('keydown',e=>{
+  const t=e.target, onCtl = t && (t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON');
+  if(onCtl) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(idx+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1);}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(total-1);
+  else if(e.key===' '){e.preventDefault();go(idx+1);}
+});
+let tx=0,ty=0,swipeOK=true;
+function onControl(t){return t && t.closest && t.closest('input,button,select,textarea,a,canvas,.demo-head');}
+deck.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;swipeOK=!onControl(e.target);},{passive:true});
+deck.addEventListener('touchend',e=>{
+  if(!swipeOK)return;
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.8) go(idx+(dx<0?1:-1));
+},{passive:true});
+go(0);
+</script>
+</body>
+</html>
